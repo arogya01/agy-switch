@@ -31,10 +31,11 @@ struct AntigravityProvider: AccountProvider {
             warning: "More than 3 switches in a minute. Antigravity may stop auto-restarting its backend."
         ),
         openActions: [
-            OpenAction(id: "antigravity", title: "Open Antigravity", appPath: hubAppPath),
+            OpenAction(id: "antigravity", title: "Open Antigravity", shortTitle: "Open app", appPath: hubAppPath),
             OpenAction(
                 id: "antigravity-ide",
                 title: "Open Antigravity IDE",
+                shortTitle: "Open IDE",
                 appPath: "/Applications/Antigravity IDE.app"
             ),
         ],

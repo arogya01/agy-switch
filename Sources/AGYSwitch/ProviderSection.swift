@@ -23,27 +23,23 @@ struct ProviderSection: View {
                     .transition(.opacity)
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: 8)
-                .fill(isOpen ? theme.openFill : (hoveringHeader ? theme.hover : Color.clear))
-        )
     }
 
     private var header: some View {
         Button {
             store.setOpen(!isOpen, for: id)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Layout.columnGap) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(theme.faint)
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
-                    .frame(width: 12)
+                    .frame(width: Layout.indent - Layout.columnGap)
                     .accessibilityHidden(true)
 
                 RoundedRectangle(cornerRadius: 6)
                     .fill(accent.tint)
-                    .frame(width: 22, height: 22)
+                    .frame(width: Layout.leadColumn, height: Layout.leadColumn)
                     .overlay(
                         Image(systemName: descriptor.glyph)
                             .font(.system(size: 11, weight: .medium))
@@ -67,8 +63,12 @@ struct ProviderSection: View {
                     .frame(width: 6, height: 6)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, 10)
-            .frame(height: 44)
+            .padding(.horizontal, Layout.rowInset)
+            .frame(height: 40)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(hoveringHeader ? theme.hover : Color.clear)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -84,7 +84,7 @@ struct ProviderSection: View {
                 Text(descriptor.signedOutHint)
                     .font(.system(size: 12))
                     .foregroundStyle(theme.faint)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, Layout.rowInset)
                     .padding(.vertical, 6)
             }
 
@@ -134,18 +134,18 @@ struct ProviderSection: View {
             }
 
             actions
+                .padding(.top, 2)
         }
-        .padding(.leading, 24)
-        .padding(.trailing, 6)
-        .padding(.bottom, 8)
+        .padding(.leading, Layout.indent)
+        .padding(.bottom, 12)
     }
 
     private func note(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.system(size: 11.5))
+            .font(.system(size: 12))
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, Layout.rowInset)
             .padding(.vertical, 4)
     }
 
@@ -161,6 +161,7 @@ struct ProviderSection: View {
                 HStack(spacing: 8) { openButtons }
             }
         }
+        .padding(.leading, Layout.rowInset - QuietButton.textInset)
     }
 
     private var addButton: some View {
@@ -175,9 +176,11 @@ struct ProviderSection: View {
     @ViewBuilder
     private var openButtons: some View {
         ForEach(descriptor.openActions) { action in
-            QuietButton(title: action.title + " ↗") {
+            QuietButton(title: action.shortTitle + " ↗") {
                 store.openApp(id, action: action)
             }
+            .accessibilityLabel(action.title)
+            .help(action.title)
         }
     }
 }

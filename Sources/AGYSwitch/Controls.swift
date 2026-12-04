@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct QuietButton: View {
+    static let textInset: CGFloat = 4
+
     let title: String
     var isEnabled = true
     let action: () -> Void
@@ -13,7 +15,7 @@ struct QuietButton: View {
             Text(title)
                 .font(.system(size: 12))
                 .foregroundStyle(hovering && isEnabled ? theme.text : theme.muted)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, QuietButton.textInset)
                 .frame(minHeight: 28)
                 .contentShape(Rectangle())
         }
@@ -36,15 +38,14 @@ struct PillButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 11.5, weight: .medium))
-                .foregroundStyle(theme.text)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 28)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(hovering || isProminent ? theme.text : theme.muted)
+                .padding(.horizontal, 8)
+                .frame(minHeight: 26)
                 .background(
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(hovering || isProminent ? theme.hover : Color.clear)
+                        .fill(hovering || isProminent ? theme.controlFill : Color.clear)
                 )
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.line, lineWidth: 1))
                 .contentShape(RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(.plain)

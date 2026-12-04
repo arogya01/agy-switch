@@ -42,7 +42,7 @@ struct MenuView: View {
 
     private var mainContent: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 2) {
+            VStack(spacing: 4) {
                 ForEach(store.providerIDs, id: \.self) { id in
                     ProviderSection(
                         id: id,
@@ -51,7 +51,7 @@ struct MenuView: View {
                     )
                 }
             }
-            .padding(6)
+            .padding(Layout.panelInset)
 
             SettingsFooter()
         }

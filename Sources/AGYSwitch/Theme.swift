@@ -14,7 +14,7 @@ struct Theme: Sendable {
     let panel: Color
     let line: Color
     let hover: Color
-    let openFill: Color
+    let controlFill: Color
     let text: Color
     let muted: Color
     let faint: Color
@@ -46,7 +46,7 @@ struct Theme: Sendable {
         panel: Color(hex: 0xFFFFFF),
         line: Color(hex: 0xE9E9E7),
         hover: Color(hex: 0xF3F3F1),
-        openFill: Color(hex: 0xFAFAF9),
+        controlFill: Color(hex: 0xEAEAE8),
         text: Color(hex: 0x2F2E2B),
         muted: Color(hex: 0x6F6E69),
         faint: Color(hex: 0x7A7973),
@@ -67,7 +67,7 @@ struct Theme: Sendable {
         panel: Color(hex: 0x18181A),
         line: Color(hex: 0x262628),
         hover: Color(hex: 0x212123),
-        openFill: Color(hex: 0x1C1C1E),
+        controlFill: Color(hex: 0x2C2C2F),
         text: Color(hex: 0xEDEDEC),
         muted: Color(hex: 0xA3A3A0),
         faint: Color(hex: 0x8B8B88),
@@ -89,6 +89,17 @@ struct Theme: Sendable {
             AvatarPair(background: Color(hex: 0xC87896, opacity: 0.16), letter: Color(hex: 0xDD9DB4)),
         ]
     )
+}
+
+/// One set of edges for the whole menu, so headers, rows, notes and links share a left and right line.
+enum Layout {
+    static let panelInset: CGFloat = 6
+    static let rowInset: CGFloat = 10
+    /// The chevron width plus its gap, so row avatars sit under the provider tile.
+    static let indent: CGFloat = 20
+    static let columnGap: CGFloat = 8
+    /// The avatar width. Step markers and icons use it too, so their text lines up with account names.
+    static let leadColumn: CGFloat = 22
 }
 
 extension Theme {

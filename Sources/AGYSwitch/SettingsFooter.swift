@@ -35,7 +35,7 @@ struct SettingsFooter: View {
                 Spacer(minLength: 0)
 
                 Text(summary)
-                    .font(.system(size: 10.5, design: .monospaced))
+                    .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(theme.faint)
 
                 Spacer(minLength: 0)
@@ -45,7 +45,7 @@ struct SettingsFooter: View {
                 }
                 .keyboardShortcut("q")
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, Layout.panelInset + Layout.rowInset - QuietButton.textInset)
             .frame(height: 36)
         }
     }
@@ -78,12 +78,12 @@ struct SettingsFooter: View {
             }
 
             Text("AGY Switch \(version)")
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundStyle(theme.faint)
         }
         .toggleStyle(.switch)
         .controlSize(.mini)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, Layout.panelInset + Layout.rowInset)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -93,7 +93,7 @@ struct SettingsFooter: View {
             Text(title)
                 .font(.system(size: 12))
                 .foregroundStyle(isActive ? theme.text : theme.muted)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, QuietButton.textInset)
                 .frame(minHeight: 28)
                 .contentShape(Rectangle())
         }

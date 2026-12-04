@@ -38,6 +38,8 @@ final class MenuSnapshotTests: XCTestCase {
         let store = AppStore(registry: registry, defaults: defaults)
         store.acknowledgeCompliance()
         await store.refresh()
+        store.setOpen(true, for: .antigravity)
+        store.setOpen(true, for: .chatgpt)
 
         for scheme in [ColorScheme.light, .dark] {
             let view = MenuView().environment(store).environment(\.colorScheme, scheme)

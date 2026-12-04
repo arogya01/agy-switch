@@ -66,7 +66,7 @@ struct ChatGPTProvider: AccountProvider {
         ],
         signedOutHint: "Not signed in. Open ChatGPT to sign in.",
         restartRateLimit: nil,
-        openActions: [OpenAction(id: "chatgpt", title: "Open ChatGPT", appPath: appPath)],
+        openActions: [OpenAction(id: "chatgpt", title: "Open ChatGPT", shortTitle: "Open app", appPath: appPath)],
         labelKeyPrefix: "agySwitch.chatgpt.label."
     )
 

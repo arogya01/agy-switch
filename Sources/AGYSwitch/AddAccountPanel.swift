@@ -24,19 +24,20 @@ struct AddAccountPanel: View {
             }
         }
         .padding(.vertical, 6)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, Layout.rowInset)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var watching: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(Array(descriptor.addInstructions.enumerated()), id: \.offset) { index, text in
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: Layout.columnGap) {
                     Text("\(index + 1)")
-                        .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
                         .foregroundStyle(theme.muted)
                         .frame(width: 16, height: 16)
                         .background(Circle().fill(theme.hover))
+                        .frame(width: Layout.leadColumn)
                     Text(text)
                         .font(.system(size: 12))
                         .foregroundStyle(theme.muted)
@@ -53,10 +54,11 @@ struct AddAccountPanel: View {
 
     private func detected(_ email: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
+            HStack(spacing: Layout.columnGap) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 12))
                     .foregroundStyle(accent.accent)
+                    .frame(width: Layout.leadColumn)
                     .accessibilityHidden(true)
                 Text("New account detected")
                     .font(.system(size: 12, weight: .medium))
@@ -87,9 +89,10 @@ struct AddAccountPanel: View {
     }
 
     private func progressLine(_ text: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Layout.columnGap) {
             ProgressView()
                 .controlSize(.small)
+                .frame(width: Layout.leadColumn)
             Text(text)
                 .font(.system(size: 12))
                 .foregroundStyle(theme.muted)

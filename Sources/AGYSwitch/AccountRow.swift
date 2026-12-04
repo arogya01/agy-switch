@@ -12,18 +12,18 @@ struct AccountRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Layout.columnGap) {
             Avatar(email: profile.email)
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(profile.displayName)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     .foregroundStyle(theme.text)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if let secondary {
                     Text(secondary)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(theme.muted)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -53,14 +53,16 @@ struct AccountRow: View {
 
             if profile.isLive {
                 Text("Current")
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(accent.accent)
+                    .padding(.horizontal, 8)
             } else {
                 PillButton(title: "Switch", isEnabled: !busy, action: onSwitch)
                     .accessibilityLabel("Switch to \(profile.email)")
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.leading, Layout.rowInset)
+        .padding(.trailing, Layout.rowInset - 8)
         .frame(height: 36)
         .background(
             RoundedRectangle(cornerRadius: 6)

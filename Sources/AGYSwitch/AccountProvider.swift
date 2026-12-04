@@ -14,6 +14,8 @@ enum AccentKey: Sendable {
 struct OpenAction: Identifiable, Equatable, Sendable {
     let id: String
     let title: String
+    /// The section header already names the provider, so the button repeats only what differs.
+    let shortTitle: String
     let appPath: String
 
     var appName: String {

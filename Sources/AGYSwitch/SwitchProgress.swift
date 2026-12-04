@@ -20,16 +20,16 @@ struct SwitchProgress: View {
             }
         }
         .padding(.vertical, 6)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, Layout.rowInset)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func steps(current: SwitchStage) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(SwitchStage.allCases, id: \.self) { stage in
-                HStack(spacing: 8) {
+                HStack(spacing: Layout.columnGap) {
                     marker(for: stage, current: current)
-                        .frame(width: 14, height: 14)
+                        .frame(width: Layout.leadColumn, height: 14)
                     Text(stage.title(descriptor))
                         .font(.system(size: 12, weight: stage == current ? .medium : .regular))
                         .foregroundStyle(stage.rawValue > current.rawValue ? theme.faint : theme.text)
@@ -57,10 +57,11 @@ struct SwitchProgress: View {
     }
 
     private var result: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Layout.columnGap) {
             Image(systemName: phase.isFailure ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                 .font(.system(size: 12))
                 .foregroundStyle(phase.isFailure ? theme.danger : accent.accent)
+                .frame(width: Layout.leadColumn)
                 .accessibilityHidden(true)
             Text(phase.statusText(descriptor))
                 .font(.system(size: 12))
