@@ -1,4 +1,3 @@
-import AppKit
 import Darwin
 import Foundation
 
@@ -80,21 +79,5 @@ struct BackendController: Sendable {
             try? await Task.sleep(for: .milliseconds(500))
         }
         return false
-    }
-
-    @MainActor
-    func openAntigravity() -> Bool {
-        openApp(at: "/Applications/Antigravity.app")
-    }
-
-    @MainActor
-    func openAntigravityIDE() -> Bool {
-        openApp(at: "/Applications/Antigravity IDE.app")
-    }
-
-    @MainActor
-    private func openApp(at path: String) -> Bool {
-        guard FileManager.default.fileExists(atPath: path) else { return false }
-        return NSWorkspace.shared.open(URL(fileURLWithPath: path))
     }
 }

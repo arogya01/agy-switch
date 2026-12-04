@@ -2,55 +2,46 @@ import XCTest
 @testable import AGYSwitch
 
 final class PhaseTests: XCTestCase {
+    private let id = ProviderID.chatgpt
+
     func testLegalSwitchPath() {
         var phase = SwitchPhase.idle
 
-        phase = reduce(phase, .beginSwitch)
-        XCTAssertEqual(phase, .savingOutgoing)
+        phase = reduce(phase, .beginSwitch(id))
+        XCTAssertEqual(phase, .running(id, .savingOutgoing))
 
         phase = reduce(phase, .outgoingSaved)
-        XCTAssertEqual(phase, .installing)
+        XCTAssertEqual(phase, .running(id, .installing))
 
         phase = reduce(phase, .installed)
-        XCTAssertEqual(phase, .stoppingBackends)
+        XCTAssertEqual(phase, .running(id, .restarting))
 
-        phase = reduce(phase, .backendsStopped)
-        XCTAssertEqual(phase, .awaitingRestart)
-
-        phase = reduce(phase, .restartObserved)
-        XCTAssertEqual(phase, .verifying)
+        phase = reduce(phase, .restarted)
+        XCTAssertEqual(phase, .running(id, .verifying))
 
         phase = reduce(phase, .verified(email: "me@example.com"))
-        XCTAssertEqual(phase, .succeeded(email: "me@example.com"))
+        XCTAssertEqual(phase, .succeeded(id, email: "me@example.com"))
     }
 
-    func testFailureLandsInFailedFromEveryNonTerminalPhase() {
-        let nonTerminal: [SwitchPhase] = [
-            .idle,
-            .savingOutgoing,
-            .installing,
-            .stoppingBackends,
-            .awaitingRestart,
-            .verifying,
-        ]
-
-        for phase in nonTerminal {
+    func testFailureLandsInFailedFromEveryRunningStage() {
+        for stage in SwitchStage.allCases {
             XCTAssertEqual(
-                reduce(phase, .failed(message: "boom")),
-                .failed(message: "boom"),
-                "failure from \(phase)"
+                reduce(.running(id, stage), .failed(message: "boom")),
+                .failed(id, message: "boom"),
+                "failure from \(stage)"
             )
         }
     }
 
-    func testFailureDoesNotReplaceTerminalPhase() {
+    func testFailureOnlyAppliesWhileRunning() {
+        XCTAssertEqual(reduce(.idle, .failed(message: "stray")), .idle)
         XCTAssertEqual(
-            reduce(.succeeded(email: "me@example.com"), .failed(message: "late")),
-            .succeeded(email: "me@example.com")
+            reduce(.succeeded(id, email: "me@example.com"), .failed(message: "late")),
+            .succeeded(id, email: "me@example.com")
         )
         XCTAssertEqual(
-            reduce(.failed(message: "first"), .failed(message: "second")),
-            .failed(message: "first")
+            reduce(.failed(id, message: "first"), .failed(message: "second")),
+            .failed(id, message: "first")
         )
     }
 
@@ -58,8 +49,7 @@ final class PhaseTests: XCTestCase {
         let skippedEvents: [SwitchEvent] = [
             .outgoingSaved,
             .installed,
-            .backendsStopped,
-            .restartObserved,
+            .restarted,
             .verified(email: "me@example.com"),
         ]
 
@@ -67,16 +57,42 @@ final class PhaseTests: XCTestCase {
             XCTAssertEqual(reduce(.idle, event), .idle, "event \(event) from idle")
         }
 
-        XCTAssertEqual(reduce(.savingOutgoing, .installed), .savingOutgoing)
-        XCTAssertEqual(reduce(.installing, .backendsStopped), .installing)
-        XCTAssertEqual(reduce(.awaitingRestart, .verified(email: "x")), .awaitingRestart)
-        XCTAssertEqual(reduce(.succeeded(email: "x"), .beginSwitch), .succeeded(email: "x"))
+        XCTAssertEqual(reduce(.running(id, .savingOutgoing), .installed), .running(id, .savingOutgoing))
+        XCTAssertEqual(reduce(.running(id, .installing), .restarted), .running(id, .installing))
+        XCTAssertEqual(
+            reduce(.running(id, .restarting), .verified(email: "x")),
+            .running(id, .restarting)
+        )
+        XCTAssertEqual(
+            reduce(.succeeded(id, email: "x"), .beginSwitch(.antigravity)),
+            .succeeded(id, email: "x")
+        )
+        XCTAssertEqual(
+            reduce(.running(id, .verifying), .beginSwitch(.antigravity)),
+            .running(id, .verifying)
+        )
     }
 
     func testResetLeavesOnlyTerminalOrIdleStates() {
-        XCTAssertEqual(reduce(.failed(message: "x"), .reset), .idle)
-        XCTAssertEqual(reduce(.succeeded(email: "x"), .reset), .idle)
+        XCTAssertEqual(reduce(.failed(id, message: "x"), .reset), .idle)
+        XCTAssertEqual(reduce(.succeeded(id, email: "x"), .reset), .idle)
         XCTAssertEqual(reduce(.idle, .reset), .idle)
-        XCTAssertEqual(reduce(.installing, .reset), .installing)
+        XCTAssertEqual(reduce(.running(id, .installing), .reset), .running(id, .installing))
+    }
+
+    func testBusyPhaseAlwaysNamesItsProvider() {
+        XCTAssertEqual(SwitchPhase.running(.antigravity, .verifying).provider, .antigravity)
+        XCTAssertTrue(SwitchPhase.running(.antigravity, .verifying).isBusy)
+        XCTAssertNil(SwitchPhase.idle.provider)
+        XCTAssertFalse(SwitchPhase.succeeded(.chatgpt, email: "x").isBusy)
+    }
+
+    func testStatusTextUsesTheProviderName() {
+        let text = SwitchPhase.running(.chatgpt, .restarting).statusText(ChatGPTProvider.descriptor)
+        XCTAssertEqual(text, "Restarting ChatGPT…")
+        XCTAssertEqual(
+            SwitchPhase.failed(.antigravity, message: "boom").statusText(AntigravityProvider.descriptor),
+            "Failed: boom"
+        )
     }
 }
